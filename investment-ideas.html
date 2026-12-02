@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Compass — инвестиционные идеи</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#121a2b; --panel2:#182238; --line:#26324a;
+    --text:#e8eefc; --muted:#93a1bd; --green:#22c55e; --red:#ef4444;
+    --amber:#f59e0b; --blue:#3b82f6; --violet:#8b5cf6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,Arial,system-ui,sans-serif}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    background:linear-gradient(90deg,#101a2e,#0b1220)}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo span{color:var(--blue)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+  select,button{background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+    font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--blue)}
+  main{max-width:1200px;margin:0 auto;padding:20px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);cursor:pointer;font-size:13px}
+  .chip.active{background:#1d3a68;color:#fff;border-color:var(--blue)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:16px;cursor:pointer;transition:.2s}
+  .card:hover{transform:translateY(-2px);border-color:#3b82f6}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .ticker{font-weight:800;font-size:20px}
+  .company{color:var(--muted);font-size:13px;margin-top:2px}
+  .badge{padding:5px 10px;border-radius:999px;font-weight:700;font-size:12px}
+  .long{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+  .short{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.4)}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .metric{background:var(--panel2);border-radius:10px;padding:9px}
+  .metric small{display:block;color:var(--muted);font-size:11px}
+  .metric b{font-size:14px}
+  .riskbar{height:7px;border-radius:99px;background:#243149;overflow:hidden;margin-top:8px}
+  .riskbar i{display:block;height:100%;border-radius:99px}
+  .warning{margin-top:10px;padding:10px;border-radius:10px;
+    background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);
+    color:#fbbf24;font-size:12px}
+  .footer{color:var(--muted);font-size:11px;margin-top:14px;line-height:1.5}
+  .modal{position:fixed;inset:0;background:rgba(3,7,18,.72);display:none;
+    align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+  .close{float:right;background:none;border:none;color:var(--muted);font-size:22px}
+  .section{background:var(--panel2);border-radius:12px;padding:14px;margin-top:12px}
+  .section h3{margin:0 0 8px;font-size:15px}
+  ul{margin:6px 0 0 18px;padding:0;color:#cdd7ea;font-size:14px;line-height:1.6}
+  .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .plan div{background:#0e1626;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .plan small{display:block;color:var(--muted);font-size:11px}
+  .plan b{font-size:15px}
+  .chart{height:170px;border-radius:12px;background:#0e1626;border:1px solid var(--line);
+    margin-top:12px;position:relative;overflow:hidden}
+  .chart svg{width:100%;height:100%}
+  .disclaimer{margin-top:16px;padding:12px;border-radius:12px;
+    background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.35);
+    color:#bfdbfe;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TRADE <span>COMPASS</span></div>
+  <div class="controls">
+    <select id="market">
+      <option value="us">Рынок: США</option>
+      <option value="ru">Рынок: Россия</option>
+    </select>
+    <select id="risk">
+      <option value="1">Риск на сделку: 1%</option>
+      <option value="0.5">Риск на сделку: 0.5%</option>
+      <option value="2">Риск на сделку: 2%</option>
+    </select>
+    <select id="capital">
+      <option value="10000">Капитал: $10,000</option>
+      <option value="1000">Капитал: $1,000</option>
+      <option value="100000">Капитал: $100,000</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="filters">
+    <button class="chip active" data-filter="all">Все идеи</button>
+    <button class="chip" data-filter="long">Лонг</button>
+    <button class="chip" data-filter="short">Шорт</button>
+    <button class="chip" data-filter="active">Активные</button>
+    <button class="chip" data-filter="closed">Закрытые</button>
+  </div>
+
+  <div class="grid" id="ideas"></div>
+
+  <div class="disclaimer">
+    Это прототип интерфейса, а не инвестиционная рекомендация. Все цены, уровни и идеи в демо — условные.
+    Перед реальной сделкой проверьте ликвидность, комиссии, доступность шорта, маржинальные требования и налоговые последствия.
+  </div>
+
+  <div class="footer">
+    Фильтр эмитентов: на Мосбирже уровни листинга различаются по требованиям к раскрытию информации,
+    корпоративному управлению, истории компании и free float; первый уровень имеет наиболее строгие критерии.
+    [MOEX: листинг и требования к акциям]
+  </div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const ideas = [
+  {
+    id:1, market:"us", ticker:"AAPL", name:"Apple Inc.", side:"long",
+    status:"active", listing:"US listed", price:231.40, entry:[229,231],
+    stop:221.80, targets:[243,252], riskPct:4.2, upside:9.1, confidence:78,
+    reasons:[
+      "Цена удержала поддержку и вернулась выше краткосрочного уровня.",
+      "Относительная сила выше среднего по сектору технологий.",
+      "Ожидания по отчётности и продуктовой активности остаются позитивными."
+    ],
+    factors:["Отчётность компании","Динамика сектора","Доходности US Treasuries","Геополитика и цепочки поставок"],
+    risks:["Обвал рынка в целом","Негативные новости по продукту","Рост доходностей и снижение оценок"],
+    shortWarning:null
+  },
+  {
+    id:2, market:"us", ticker:"TSLA", name:"Tesla Inc.", side:"short",
+    status:"active", listing:"US listed", price:402.10, entry:[405,408],
+    stop:421.00, targets:[385,372], riskPct:4.0, upside:8.2, confidence:64,
+    reasons:[
+      "Цена не удержала зону сопротивления после импульса.",
+      "Динамика акции слабее сектора.",
+      "Новостной фон и ожидания по поставкам создают неопределённость."
+    ],
+    factors:["Поставки и производство","Конкуренция в EV","Ставки и оценки роста","Новости компании"],
+    risks:["Короткое сжатие price squeeze","Резкий позитивный новостной фон","Высокая волатильность","Плата за заём акций и маржинальные требования"],
+    shortWarning:"Шорт: не усредняйте убыточную позицию. Проверьте доступность акций, ставку займа и маржу до входа."
+  },
+  {
+    id:3, market:"ru", ticker:"SBER", name:"Сбербанк", side:"long",
+    status:"active", listing:"MOEX Level 1", price:315.20, entry:[312,316],
+    stop:301.50, targets:[330,342], riskPct:4.4, upside:9.8, confidence:71,
+    reasons:[
+      "Цена держится выше зоны поддержки.",
+      "Дивидендный фон и денежные потоки поддерживают интерес к бумаге.",
+      "Сектор остаётся чувствителен к ключевой ставке и макроданным."
+    ],
+    factors:["Ключевая ставка ЦБ","Инфляция","Дивиденды","Отчётность и санкционный фон"],
+    risks:["Изменение денежно-кредитной политики","Геополитические риски","Волатильность рубля"],
+    shortWarning:null
+  },
+  {
+    id:4, market:"ru", ticker:"GAZP", name:"Газпром", side:"short",
+    status:"active", listing:"MOEX Level 1", price:132.80, entry:[134,137],
+    stop:143.50, targets:[126,119], riskPct:4.3, upside:9.5, confidence:58,
+    reasons:[
+      "Цена не удержала локальное сопротивление.",
+      "Слабая относительная динамика против индекса.",
+      "Неопределённость по экспортным потокам и дивидендной политике."
+    ],
+    factors:["Цены на газ","Экспортные ограничения","Курс рубля","Дивиденды и капзатраты"],
+    risks:["Резкие новостные развороты","Ограниченная ликвидность в отдельные сессии","Рост цены против короткой позиции"],
+    shortWarning:"Шорт: контролируйте размер позиции и маржу. Стоп обязателен."
+  },
+  {
+    id:5, market:"us", ticker:"NVDA", name:"NVIDIA Corp.", side:"long",
+    status:"closed", listing:"US listed", price:180.20, entry:[176,179],
+    stop:168.50, targets:[192,205], riskPct:4.5, upside:13.7, confidence:82,
+    reasons:[
+      "Сильная динамика сектора ИИ и полупроводников.",
+      "Цена удержалась над ключевой поддержкой.",
+      "Высокий интерес инвесторов к отчётности и прогнозам."
+    ],
+    factors:["Спрос на ИИ-инфраструктуру","Отчётность","Оценки и ставки","Ограничения на экспорт"],
+    risks:["Высокая оценка","Концентрация сектора","Регуляторные ограничения"],
+    shortWarning:null
+  }
+];
+
+let currentFilter="all";
+
+function render(){
+  const market=document.getElementById("market").value;
+  const riskPct=parseFloat(document.getElementById("risk").value);
+  const capital=parseFloat(document.getElementById("capital").value);
+  const list=ideas.filter(i=>i.market===market)
+    .filter(i=>currentFilter==="all"?true:
+      currentFilter==="long"?i.side==="long":
+      currentFilter==="short"?i.side==="short":
+      currentFilter==="active"?i.status==="active":
+      i.status==="closed");
+
+  document.getElementById("ideas").innerHTML=list.map(i=>{
+    const entry=(i.entry[0]+i.entry[1])/2;
+    const riskPerShare=Math.abs(entry-i.stop);
+    const riskMoney=capital*riskPct/100;
+    const shares=Math.floor(riskMoney/riskPerShare);
+    const positionSize=shares*entry;
+    const color=i.side==="long"?"var(--green)":"var(--red)";
+    return `
+      <div class="card" onclick="openIdea(${i.id})">
+        <div class="top">
+          <div>
+            <div class="ticker">${i.ticker}</div>
+            <div class="company">${i.name} · ${i.listing}</div>
+          </div>
+          <div class="badge ${i.side}">${i.side==="long"?"ЛОНГ":"ШОРТ"}</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><small>Цена</small><b>$${i.price.toFixed(2)}</b></div>
+          <div class="metric"><small>Зона входа</small><b>$${i.entry[0]}–${i.entry[1]}</b></div>
+          <div class="metric"><small>Стоп-лосс</small><b style="color:var(--red)">$${i.stop.toFixed(2)}</b></div>
+          <div class="metric"><small>Цели</small><b style="color:var(--green)">$${i.targets[0]} / $${i.targets[1]}</b></div>
+        </div>
+        <div class="metric">
+          <small>Риск на сделку: ${riskPct}% от $${capital.toLocaleString("en-US")}</small>
+          <b>≈ $${riskMoney.toFixed(0)} · ${shares} акц. · объём ≈ $${positionSize.toFixed(0)}</b>
+          <div class="riskbar"><i style="width:${i.confidence}%;background:${color}"></i></div>
+        </div>
+        ${i.shortWarning?`<div class="warning">⚠ ${i.shortWarning}</div>`:""}
+      </div>`;
+  }).join("") || `<p style="color:var(--muted)">Идей по выбранному фильтру пока нет.</p>`;
+}
+
+function openIdea(id){
+  const i=ideas.find(x=>x.id===id);
+  const entry=(i.entry[0]+i.entry[1])/2;
+  const riskPerShare=Math.abs(entry-i.stop);
+  const capital=parseFloat(document.getElementById("capital").value);
+  const riskPct=parseFloat(document.getElementById("risk").value);
+  const riskMoney=capital*riskPct/100;
+  const shares=Math.floor(riskMoney/riskPerShare);
+  const size=shares*entry;
+  const rr=(Math.abs(i.targets[0]-entry)/riskPerShare).toFixed(2);
+
+  document.getElementById("modalContent").innerHTML=`
+    <div class="top">
+      <div>
+        <div class="ticker">${i.ticker} · ${i.name}</div>
+        <div class="company">${i.listing} · статус: ${i.status==="active"?"активна":"закрыта"}</div>
+      </div>
+      <div class="badge ${i.side}">${i.side==="long"?"ЛОНГ":"ШОРТ"}</div>
+    </div>
+
+    <div class="chart">
+      <svg viewBox="0 0 400 170" preserveAspectRatio="none">
+        <polyline fill="none" stroke="${i.side==="long"?"#22c55e":"#ef4444"}" stroke-width="2.5"
+          points="0,130 35,120 70,126 105,105 140,112 175,88 210,95 245,70 280,78 315,55 350,62 400,40"/>
+        <line x1="0" y1="120" x2="400" y2="120" stroke="#3b82f6" stroke-dasharray="5 5"/>
+        <line x1="0" y1="145" x2="400" y2="145" stroke="#ef4444" stroke-dasharray="5 5"/>
+        <line x1="0" y1="70" x2="400" y2="70" stroke="#22c55e" stroke-dasharray="5 5"/>
+      </svg>
+    </div>
+
+    <div class="section">
+      <h3>Почему возникла идея</h3>
+      <ul>${i.reasons.map(r=>`<li>${r}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>План сделки</h3>
+      <div class="plan">
+        <div><small>Вход</small><b>$${i.entry[0]}–${i.entry[1]}</b></div>
+        <div><small>Стоп-лосс</small><b style="color:var(--red)">$${i.stop.toFixed(2)}</b></div>
+        <div><small>Цель 1</small><b style="color:var(--green)">$${i.targets[0]}</b></div>
+        <div><small>Цель 2</small><b style="color:var(--green)">$${i.targets[1]}</b></div>
+        <div><small>Риск / прибыль</small><b>1 : ${rr}</b></div>
+        <div><small>Расчёт позиции</small><b>${shares} акц. · $${size.toFixed(0)}</b></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Влияющие факторы</h3>
+      <ul>${i.factors.map(f=>`<li>${f}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>Главные риски</h3>
+      <ul>${i.risks.map(r=>`<li>${r}</li>`).join("")}</ul>
+    </div>
+
+    ${i.shortWarning?`<div class="warning">⚠ ${i.shortWarning}</div>`:""}
+
+    <div class="disclaimer">
+      Демо-данные. Приложение должно автоматически пересчитывать размер позиции, стоп, цели, комиссии,
+      стоимость шорта и доступную маржу по данным вашего брокера.
+    </div>`;
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+
+document.querySelectorAll(".chip").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    currentFilter=b.dataset.filter;
+    render();
+  };
+});
+
+["market","risk","capital"].forEach(id=>{
+  document.getElementById(id).onchange=render;
+});
+
+render();
+</script>
+</body>
+</html>
